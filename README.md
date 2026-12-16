@@ -1,4 +1,4 @@
-# schema-guided-memory
+# Schema-guided agent memory
 
 A minimal, dependency-free implementation of **schema-guided agent memory**: a typed, temporal knowledge store where the ontology — not the LLM — decides what an agent is allowed to remember.
 
@@ -28,20 +28,7 @@ This is a teaching-scale reimplementation of the ideas behind [Graphiti](https:/
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    T["Raw text /<br/>conversations"] --> X["Extractor<br/>(LLM in production,<br/>stub here)"]
-    X -->|entity & fact candidates| G["Ingestion gate<br/>extraction.py"]
-    O["Ontology<br/>entity + edge schemas"] -->|validation rules| G
-    G -->|rejected + reason| R[Rejection report]
-    G -->|valid candidates| S["MemoryStore"]
-    subgraph S ["MemoryStore (store.py)"]
-        ER["Entity resolution<br/>(dedup, merge)"] --> KG["Temporal graph<br/>facts with valid_from / invalid_at"]
-        FR["Fact resolution<br/>(invalidate contradictions)"] --> KG
-    end
-    KG --> Q1["what is true now?"]
-    KG --> Q2["what was true at T?"]
-```
+![Schema-guided agent memory · Architecture and data flow](docs/architecture.svg)
 
 ## Run
 
