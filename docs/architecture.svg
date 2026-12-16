@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="647" height="1203" viewBox="0 0 647 1203" role="img" aria-labelledby="title description">
+  <title id="title">Schema-guided agent memory · Architecture and data flow</title>
+  <desc id="description">Raw text / conversations → Extractor (LLM in production, stub here). Extractor (LLM in production, stub here) → Ingestion gate extraction.py (entity &amp; fact candidates). Ontology entity + edge schemas → Ingestion gate extraction.py (validation rules). Ingestion gate extraction.py → Rejection report (rejected + reason). Ingestion gate extraction.py → MemoryStore (store.py) (valid candidates). Entity resolution (dedup, merge) → Temporal graph facts with valid_from / invalid_at. Fact resolution (invalidate contradictions) → Temporal graph facts with valid_from / invalid_at. Temporal graph facts with valid_from / invalid_at → what is true now?. Temporal graph facts with valid_from / invalid_at → what was true at T?.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-join" class="glyph"><circle cx="10" cy="8" r="5"/><circle cx="24" cy="40" r="5"/><circle cx="38" cy="8" r="5"/><path d="M10 13c0 12 14 7 14 22m14-22c0 12-14 7-14 22"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+    <g id="i-stop" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m17 17 14 14m0-14L17 31"/></g>
+  </defs>
+  <rect x="1" y="1" width="645" height="1201" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="69.5" y="624" width="371" height="427" rx="17"/>
+    <g class="gray"><path d="M166.5,76.26 C166.5,86.38 166.5,97.62 166.5,108.73" class="edge-bg"/><path d="M166.5,76.26 C166.5,86.38 166.5,97.62 166.5,108.73" class="edge"/><polygon class="arrow" points="170.11,108.4 166.5,118.7 162.9,108.4"/></g>
+    <g class="gray"><path d="M202.96,222.06 C224.41,250.64 251.46,286.68 272.93,315.28" class="edge-bg"/><path d="M202.96,222.06 C224.41,250.64 251.46,286.68 272.93,315.28" class="edge"/><polygon class="arrow" points="275.8,313.1 279.1,323.5 270.03,317.43"/></g>
+    <g class="gray"><path d="M442.6,210.72 C433.12,238.55 417.3,276.39 394.5,304 390.58,308.75 386.19,313.3 381.53,317.62" class="edge-bg"/><path d="M442.6,210.72 C433.12,238.55 417.3,276.39 394.5,304 390.58,308.75 386.19,313.3 381.53,317.62" class="edge"/><polygon class="arrow" points="384.13,320.14 373.97,324.12 379.43,314.67"/></g>
+    <g class="red"><path d="M235.12,403.25 C227.7,409.84 221.19,417.4 216.5,426 208.69,440.33 209.53,457.5 213.52,473.23" class="edge-bg"/><path d="M235.12,403.25 C227.7,409.84 221.19,417.4 216.5,426 208.69,440.33 209.53,457.5 213.52,473.23" class="edge"/><polygon class="arrow" points="216.88,471.9 216.53,482.81 210,474.06"/></g>
+    <g class="green"><path d="M367.13,403.33 C373.73,410.06 379.52,417.64 383.5,426 412.82,487.53 545.04,335.44 426.85,610.99" class="edge-bg"/><path d="M367.13,403.33 C373.73,410.06 379.52,417.64 383.5,426 412.82,487.53 545.04,335.44 426.85,610.99" class="edge"/><polygon class="arrow" points="430.18,612.36 422.79,620.39 423.57,609.5"/></g>
+    <g class="gray"><path d="M149.9,762.29 C131.75,774.45 114.91,789.88 104.5,809 88.35,838.67 88.62,855.19 104.5,885 112.14,899.34 122.99,911.92 135.34,922.82" class="edge-bg"/><path d="M149.9,762.29 C131.75,774.45 114.91,789.88 104.5,809 88.35,838.67 88.62,855.19 104.5,885 112.14,899.34 122.99,911.92 135.34,922.82" class="edge"/><polygon class="arrow" points="137.31,919.77 142.99,929.09 132.74,925.35"/></g>
+    <g class="gray"><path d="M263.03,885.26 C261.28,895.38 259.33,906.62 257.4,917.73" class="edge-bg"/><path d="M263.03,885.26 C261.28,895.38 259.33,906.62 257.4,917.73" class="edge"/><polygon class="arrow" points="260.97,918.23 255.66,927.77 253.87,917"/></g>
+    <g class="gray"><path d="M198.1,1031.46 C184.61,1045.09 170.07,1059.8 156.95,1073.07" class="edge-bg"/><path d="M198.1,1031.46 C184.61,1045.09 170.07,1059.8 156.95,1073.07" class="edge"/><polygon class="arrow" points="159.82,1075.3 150.01,1080.09 154.69,1070.23"/></g>
+    <g class="gray"><path d="M294.9,1031.46 C308.39,1045.09 322.93,1059.8 336.05,1073.07" class="edge-bg"/><path d="M294.9,1031.46 C308.39,1045.09 322.93,1059.8 336.05,1073.07" class="edge"/><polygon class="arrow" points="338.31,1070.23 342.99,1080.09 333.19,1075.3"/></g>
+    <rect fill="var(--cluster)" x="141" y="628" width="228" height="34" rx="8"/><text x="255" y="650.6" class="head">MemoryStore (store.py)</text>
+    <g class="blue"><rect class="node" x="68.5" y="0" width="196" height="76" rx="14"/><circle class="well" cx="99.5" cy="38" r="20"/><use xlink:href="#i-doc" transform="translate(86.3,24.8) scale(.55)"/><text x="187.5" y="32.5" class="main">Raw text /</text><text x="187.5" y="55.5" class="sub">conversations</text></g>
+    <g class="violet"><rect class="node" x="43" y="123" width="247" height="99" rx="14"/><circle class="well" cx="74" cy="172.5" r="20"/><use xlink:href="#i-chip" transform="translate(60.8,159.3) scale(.55)"/><text x="187.5" y="155.5" class="main">Extractor</text><text x="187.5" y="178.5" class="sub">(LLM in production,</text><text x="187.5" y="201.5" class="sub">stub here)</text></g>
+    <g class="violet"><rect class="node" x="209" y="327" width="201" height="76" rx="14"/><circle class="well" cx="240" cy="365" r="20"/><use xlink:href="#i-shield" transform="translate(226.8,351.8) scale(.55)"/><text x="330.5" y="359.5" class="main">Ingestion gate</text><text x="330.5" y="382.5" class="sub">extraction.py</text></g>
+    <g class="blue"><rect class="node" x="317.5" y="134.5" width="272" height="76" rx="14"/><circle class="well" cx="348.5" cy="172.5" r="20"/><use xlink:href="#i-doc" transform="translate(335.3,159.3) scale(.55)"/><text x="474.5" y="167" class="main">Ontology</text><text x="474.5" y="190" class="sub">entity + edge schemas</text></g>
+    <g class="red"><rect class="node" x="126" y="487" width="217" height="68" rx="14"/><circle class="well" cx="157" cy="521" r="20"/><use xlink:href="#i-stop" transform="translate(143.8,507.8) scale(.55)"/><text x="255.5" y="527" class="main">Rejection report</text></g>
+    <g class="green"><rect class="node" x="125" y="686" width="219" height="76" rx="14"/><circle class="well" cx="156" cy="724" r="20"/><use xlink:href="#i-join" transform="translate(142.8,710.8) scale(.55)"/><text x="255.5" y="718.5" class="main">Entity resolution</text><text x="255.5" y="741.5" class="sub">(dedup, merge)</text></g>
+    <g class="blue"><rect class="node" x="111.5" y="932" width="270" height="99" rx="14"/><circle class="well" cx="142.5" cy="981.5" r="20"/><use xlink:href="#i-graph" transform="translate(129.3,968.3) scale(.55)"/><text x="267.5" y="964.5" class="main">Temporal graph</text><text x="267.5" y="987.5" class="sub">facts with valid_from /</text><text x="267.5" y="1010.5" class="sub">invalid_at</text></g>
+    <g class="violet"><rect class="node" x="118" y="809" width="303" height="76" rx="14"/><circle class="well" cx="149" cy="847" r="20"/><use xlink:href="#i-shield" transform="translate(135.8,833.8) scale(.55)"/><text x="290.5" y="841.5" class="main">Fact resolution</text><text x="290.5" y="864.5" class="sub">(invalidate contradictions)</text></g>
+    <g class="amber"><rect class="node" x="0" y="1083" width="229" height="68" rx="14"/><circle class="well" cx="31" cy="1117" r="20"/><use xlink:href="#i-split" transform="translate(17.8,1103.8) scale(.55)"/><text x="135.5" y="1123" class="main">what is true now?</text></g>
+    <g class="amber"><rect class="node" x="256.5" y="1083" width="244" height="68" rx="14"/><circle class="well" cx="287.5" cy="1117" r="20"/><use xlink:href="#i-split" transform="translate(274.3,1103.8) scale(.55)"/><text x="399.5" y="1123" class="main">what was true at T?</text></g>
+    <g class="gray"><rect class="pill" x="267.25" y="249" width="117" height="51" rx="10"/><text x="325.75" y="269.6" class="badge">entity &amp; fact</text><text x="325.75" y="290.6" class="badge">candidates</text></g>
+    <g class="gray"><rect class="pill" x="432.34" y="259.5" width="140" height="30" rx="10"/><text x="502.34" y="280.1" class="badge">validation rules</text></g>
+    <g class="red"><rect class="pill" x="220.5" y="430" width="157" height="30" rx="10"/><text x="299" y="450.6" class="badge">rejected + reason</text></g>
+    <g class="green"><rect class="pill" x="443.4" y="582" width="147" height="30" rx="10"/><text x="516.9" y="602.6" class="badge">valid candidates</text></g>
+  </g>
+</svg>
